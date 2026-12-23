@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
+import { YouTubeIcon } from '../components/ui/YouTubeIcon';
 import { catalogService } from '../services/catalogService';
 import type { Track } from '../types/music';
 import { SongRow } from '../components/music/SongRow';
@@ -47,6 +48,21 @@ export const SearchScreen: React.FC = () => {
             </button>
           )}
         </div>
+
+        <Link
+          to={hasQuery ? `/youtube?q=${encodeURIComponent(query.trim())}` : '/youtube'}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/20 bg-rose-500/[0.08] px-4 py-3 transition hover:bg-rose-500/[0.14]"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <YouTubeIcon className="h-5 w-5 shrink-0 text-rose-400" />
+            <span className="truncate text-xs font-semibold text-white">
+              {hasQuery
+                ? `Search "${query.trim()}" on YouTube`
+                : 'Search millions of songs on YouTube'}
+            </span>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#C084FC]" />
+        </Link>
 
         {!hasQuery && (
           <div className="flex flex-wrap gap-2">

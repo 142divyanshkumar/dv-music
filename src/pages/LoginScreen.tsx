@@ -4,11 +4,12 @@ import { Eye, EyeOff, Lock, Mail, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { DVLogo } from '../components/brand/DVLogo';
+import { GoogleSignInIcon } from '../components/ui/GoogleSignInIcon';
 import { isFirebaseConfigured } from '../lib/firebase';
 
 export const LoginScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { login, continueAsGuest, resetPassword } = useAuth();
+  const { login, loginWithGoogle, continueAsGuest, resetPassword } = useAuth();
   const { showToast } = useToast();
 
   const [email, setEmail] = useState('');
@@ -39,6 +40,20 @@ export const LoginScreen: React.FC = () => {
       showToast(msg, 'info');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not send reset email.');
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      await loginWithGoogle();
+      showToast('Signed in with Google');
+      navigate('/home', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -136,6 +151,16 @@ export const LoginScreen: React.FC = () => {
             <span className="text-[11px] uppercase tracking-wider text-[#6B7280]">or</span>
             <span className="h-px flex-1 bg-white/10" />
           </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={handleGoogleSignIn}
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white py-3 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-white/90 active:scale-[0.98] disabled:opacity-50"
+          >
+            <GoogleSignInIcon className="h-4 w-4" />
+            <span>Continue with Google</span>
+          </button>
 
           <button
             type="button"

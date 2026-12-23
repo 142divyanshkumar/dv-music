@@ -5,6 +5,7 @@ import {
   logoutUser,
   registerUser,
   resetUserPassword,
+  signInWithGoogle,
   subscribeToAuth,
   updateUserProfileData,
 } from '../services/authService';
@@ -19,6 +20,7 @@ interface AuthContextValue {
   hasCompletedOnboarding: boolean;
   completeOnboarding: () => void;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   continueAsGuest: () => Promise<void>;
   resetPassword: (email: string) => Promise<string>;
@@ -50,6 +52,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = useCallback(async (email: string, password: string) => {
     const profile = await loginUser(email, password);
+    setUser(profile);
+  }, []);
+
+  const loginWithGoogle = useCallback(async () => {
+    const profile = await signInWithGoogle();
     setUser(profile);
   }, []);
 
@@ -89,6 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         hasCompletedOnboarding,
         completeOnboarding,
         login,
+        loginWithGoogle,
         register,
         continueAsGuest,
         resetPassword,

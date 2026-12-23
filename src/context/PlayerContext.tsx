@@ -106,6 +106,18 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Pause local audio if external YouTube player starts
+  useEffect(() => {
+    const handlePauseLocal = () => {
+      if (audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        setIsPlaying(false);
+      }
+    };
+    window.addEventListener('dv-music:pause-local', handlePauseLocal);
+    return () => window.removeEventListener('dv-music:pause-local', handlePauseLocal);
+  }, []);
+
   // Persist player preferences
   useEffect(() => {
     writeStorage(PLAYER_PREFS_KEY, { volume, shuffle, repeat });
@@ -121,6 +133,7 @@ export const PlayerProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (track: Track) => {
       const audio = audioRef.current;
       if (!audio) return;
+      window.dispatchEvent(new Event('dv-music:pause-youtube'));
       if (audio.getAttribute('data-track-id') !== track.id) {
         audio.src = track.audioUrl;
         audio.setAttribute('data-track-id', track.id);

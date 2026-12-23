@@ -46,7 +46,7 @@ The app works **immediately** in offline-first mode (real accounts, favourites, 
 To connect your own free **Firebase Spark** project:
 
 1. Create a free project at [Firebase Console](https://console.firebase.google.com).
-2. Enable **Authentication → Email/Password**.
+2. Enable **Authentication → Email/Password** and **Google** (for Google Sign-In).
 3. Create a **Cloud Firestore** database (Standard edition, free Spark tier).
 4. Copy the contents of `firestore.rules` into **Firestore → Rules** and publish.
 5. Copy `.env.example` to `.env` and fill in your Firebase Web App values:
@@ -56,7 +56,16 @@ To connect your own free **Firebase Spark** project:
    - `VITE_FIREBASE_STORAGE_BUCKET`
    - `VITE_FIREBASE_MESSAGING_SENDER_ID`
    - `VITE_FIREBASE_APP_ID`
+   - *(Optional)* `VITE_YOUTUBE_API_KEY` (YouTube Data API v3 free tier: 10,000 units/day)
 6. Rebuild (`npm run build && npx cap sync android`).
+
+### Online Songs (YouTube Data API v3 — ₹0 Free Tier)
+
+DV MUSIC includes an official, YouTube ToS-compliant **Online Songs** screen (`/youtube`):
+- Uses the official **YouTube Data API v3** for search & **Trending Music India** (`chart=mostPopular`, costs only 1 quota unit).
+- Uses the official visible **YouTube embedded player** (`youtube.com/embed/...`) in both expanded and floating mini modes — no audio ripping or hidden playback.
+- Works **without an API key** for direct YouTube links (`youtu.be/...`, `youtube.com/watch?v=...`, or 11-character video IDs).
+- To unlock full song search on your phone: open **Google Cloud Console → APIs & Services → Library → enable YouTube Data API v3 → Credentials → Create API Key**, then paste it into **Settings → YouTube Data API v3** (stored locally on your device) OR save it as GitHub Secret `VITE_YOUTUBE_API_KEY`.
 
 > **Note:** Firebase Cloud Storage is intentionally omitted by default because it requires upgrading to the Blaze (card-linked) billing plan. Demo audio and artwork are bundled directly under `public/` so your project stays strictly **₹0 with no card required**.
 

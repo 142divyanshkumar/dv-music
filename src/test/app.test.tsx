@@ -2,6 +2,11 @@ import { describe, expect, it, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import App from '../App';
 import { catalogService } from '../services/catalogService';
+import {
+  decodeHtmlEntities,
+  extractYouTubeVideoId,
+  parseIsoDuration,
+} from '../services/youtubeService';
 import { formatDuration, formatListeners, getInitials } from '../utils/format';
 
 describe('DV MUSIC utilities & catalog', () => {
@@ -29,6 +34,16 @@ describe('DV MUSIC utilities & catalog', () => {
     expect(catalogService.search('Dev Verma').artists.length).toBe(1);
     expect(catalogService.getAllCategories().length).toBe(7);
   });
+  it('parses YouTube URLs, video IDs, ISO durations, and HTML entities', () => {
+    expect(extractYouTubeVideoId('dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://youtu.be/dQw4w9WgXcQ?si=abc')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=12')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('https://music.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(extractYouTubeVideoId('not-a-valid-link')).toBeNull();
+    expect(parseIsoDuration('PT3M42S')).toBe(222);
+    expect(parseIsoDuration('PT1H02M05S')).toBe(3725);
+    expect(decodeHtmlEntities('Arijit &amp; Friends &quot;Live&quot;')).toBe('Arijit & Friends "Live"');
+  });
 });
 
 describe('DV MUSIC end-to-end UI flow', () => {
@@ -37,9 +52,10 @@ describe('DV MUSIC end-to-end UI flow', () => {
     window.history.pushState({}, '', '/login');
   });
 
-  it('allows guest exploration and shows branded home screen + player controls', async () => {
+  it('allows guest exploration and shows Google Sign-In + branded home screen + player controls', async () => {
     render(<App />);
     expect(screen.getAllByText(/DV MUSIC/i).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeInTheDocument();
 
     const guestBtn = screen.getByRole('button', { name: /Explore as Guest/i });
     fireEvent.click(guestBtn);
@@ -49,6 +65,7 @@ describe('DV MUSIC end-to-end UI flow', () => {
     });
 
     expect(screen.getByRole('button', { name: /Play Now/i })).toBeInTheDocument();
+    expect(screen.getByText(/Online Songs via YouTube/i)).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: /Main navigation/i })).toBeInTheDocument();
   });
 
@@ -67,7 +84,7 @@ describe('DV MUSIC end-to-end UI flow', () => {
     });
   });
 
-  it('navigates across Search, Trending, Library, Favourites, and Settings', async () => {
+  it('navigates across Search, Trending, Library, YouTube, and Full Player', async () => {
     window.localStorage.setItem('dv_music_onboarded_v1', 'true');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /Explore as Guest/i }));
@@ -91,7 +108,22 @@ describe('DV MUSIC end-to-end UI flow', () => {
       expect(screen.getByText(/Music Library/i)).toBeInTheDocument();
     });
 
-    // Toggle full player from mini player
+    fireEvent.click(screen.getByRole('link', { name: /YouTube Songs/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /YouTube Music/i })).toBeInTheDocument();
+    });
+
+    // Direct YouTube link playback opens compliant visible embedded player
+    fireEvent.change(screen.getByLabelText(/YouTube URL or video ID/i), {
+      target: { value: 'https://youtu.be/dQw4w9WgXcQ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Play YouTube link/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('dialog', { name: /YouTube Music Player/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Close YouTube player/i }));
+
+    // Toggle full local player from mini player
     fireEvent.click(screen.getByRole('button', { name: /Open full music player/i }));
     await waitFor(() => {
       expect(screen.getByRole('dialog', { name: /Music Player/i })).toBeInTheDocument();

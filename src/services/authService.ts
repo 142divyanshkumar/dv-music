@@ -1,8 +1,10 @@
 import {
+  GoogleAuthProvider,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   updateProfile as fbUpdateProfile,
 } from 'firebase/auth';
@@ -61,6 +63,14 @@ function getFriendlyError(code: string): string {
       return 'Incorrect email or password.';
     case 'auth/too-many-requests':
       return 'Too many attempts. Please try again in a moment.';
+    case 'auth/popup-closed-by-user':
+      return 'Google sign-in was cancelled.';
+    case 'auth/popup-blocked':
+      return 'Popup was blocked. Please allow popups for Google Sign-In.';
+    case 'auth/operation-not-allowed':
+      return 'Google Sign-In is not enabled in Firebase Console yet.';
+    case 'auth/unauthorized-domain':
+      return 'Add this domain under Firebase Console → Auth → Authorized domains.';
     default:
       return 'Unable to complete authentication. Please try again.';
   }
@@ -172,6 +182,39 @@ export async function loginAsGuestDemo(): Promise<UserProfile> {
   };
   writeStorage(LOCAL_SESSION_KEY, demoProfile);
   return demoProfile;
+}
+
+export async function signInWithGoogle(): Promise<UserProfile> {
+  if (!isFirebaseConfigured || !auth || !db) {
+    throw new Error(
+      'Google Sign-In needs Firebase config (.env). Enable Google in Firebase Console → Authentication → Sign-in method, or use Explore as Guest for now.'
+    );
+  }
+  try {
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    const cred = await signInWithPopup(auth, provider);
+    const ref = doc(db, 'users', cred.user.uid);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const existing = snap.data() as UserProfile;
+      return { ...existing, settings: { ...DEFAULT_SETTINGS, ...(existing.settings || {}) } };
+    }
+    const name = cred.user.displayName || cred.user.email?.split('@')[0] || 'DV Listener';
+    const profile: UserProfile = {
+      uid: cred.user.uid,
+      displayName: name,
+      email: cred.user.email || '',
+      photoInitials: getInitials(name),
+      createdAt: Date.now(),
+      settings: DEFAULT_SETTINGS,
+    };
+    await setDoc(ref, profile);
+    return profile;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code ?? '';
+    throw new Error(getFriendlyError(code));
+  }
 }
 
 export async function resetUserPassword(email: string): Promise<string> {

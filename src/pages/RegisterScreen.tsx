@@ -4,10 +4,11 @@ import { Eye, EyeOff, Lock, Mail, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { DVLogo } from '../components/brand/DVLogo';
+import { GoogleSignInIcon } from '../components/ui/GoogleSignInIcon';
 
 export const RegisterScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const { showToast } = useToast();
 
   const [name, setName] = useState('');
@@ -147,6 +148,34 @@ export const RegisterScreen: React.FC = () => {
             className="dv-btn-primary w-full rounded-xl py-3.5 text-sm font-bold disabled:opacity-50"
           >
             {submitting ? 'Creating account...' : 'Create Account'}
+          </button>
+
+          <div className="flex items-center gap-3 py-0.5">
+            <span className="h-px flex-1 bg-white/10" />
+            <span className="text-[11px] uppercase tracking-wider text-[#6B7280]">or</span>
+            <span className="h-px flex-1 bg-white/10" />
+          </div>
+
+          <button
+            type="button"
+            disabled={submitting}
+            onClick={async () => {
+              setError('');
+              setSubmitting(true);
+              try {
+                await loginWithGoogle();
+                showToast('Signed in with Google');
+                navigate('/home', { replace: true });
+              } catch (err) {
+                setError(err instanceof Error ? err.message : 'Google Sign-In failed.');
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white py-3 text-sm font-semibold text-[#111827] shadow-sm transition hover:bg-white/90 active:scale-[0.98] disabled:opacity-50"
+          >
+            <GoogleSignInIcon className="h-4 w-4" />
+            <span>Sign up with Google</span>
           </button>
         </form>
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, Play, Settings } from 'lucide-react';
+import { YouTubeIcon } from '../components/ui/YouTubeIcon';
 import { useAuth } from '../context/AuthContext';
 import { useLibrary } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
@@ -109,6 +110,27 @@ export const HomeScreen: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Online YouTube Music shortcut */}
+      <Link
+        to="/youtube"
+        className="flex items-center justify-between gap-3 rounded-2xl border border-rose-500/20 bg-gradient-to-r from-[#220F28] via-[#1B102F] to-[#130C24] p-4 transition hover:border-rose-400/40"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-400">
+            <YouTubeIcon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate font-display text-sm font-bold text-white">
+              Online Songs via YouTube
+            </p>
+            <p className="truncate text-xs text-[#9CA3AF]">
+              Search Hindi, Punjabi, English & trending hits
+            </p>
+          </div>
+        </div>
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#C084FC]" />
+      </Link>
 
       {/* Quick picks grid */}
       <section className="space-y-3">

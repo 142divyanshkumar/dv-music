@@ -1,6 +1,7 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { Flame, Home, Library, Search, User } from 'lucide-react';
+import { YouTubeIcon } from '../ui/YouTubeIcon';
 
 const NAV_ITEMS = [
   { to: '/home', label: 'Home', icon: Home },
@@ -77,6 +78,19 @@ export const DesktopSidebar: React.FC = () => {
             <span>{label}</span>
           </NavLink>
         ))}
+        <NavLink
+          to="/youtube"
+          className={({ isActive }) =>
+            `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition ${
+              isActive
+                ? 'bg-rose-500/20 text-rose-300'
+                : 'text-[#9CA3AF] hover:bg-white/[0.04] hover:text-white'
+            }`
+          }
+        >
+          <YouTubeIcon className="h-[18px] w-[18px] text-rose-400" />
+          <span>YouTube Songs</span>
+        </NavLink>
       </nav>
     </aside>
   );

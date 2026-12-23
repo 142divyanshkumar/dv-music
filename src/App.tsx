@@ -6,8 +6,10 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { LibraryProvider } from './context/LibraryContext';
 import { PlayerProvider, usePlayer } from './context/PlayerContext';
 import { ToastProvider } from './context/ToastContext';
+import { YouTubeProvider } from './context/YouTubeContext';
 import { initializeNativeShell } from './lib/native';
 import { AppShell } from './components/layout/AppShell';
+import { YouTubePlayerOverlay } from './components/youtube/YouTubePlayerOverlay';
 import { SplashScreen } from './pages/SplashScreen';
 import { OnboardingScreen } from './pages/OnboardingScreen';
 import { LoginScreen } from './pages/LoginScreen';
@@ -24,6 +26,7 @@ import { RecentlyPlayedScreen } from './pages/RecentlyPlayedScreen';
 import { LibraryScreen } from './pages/LibraryScreen';
 import { ProfileScreen } from './pages/ProfileScreen';
 import { SettingsScreen } from './pages/SettingsScreen';
+import { YouTubeScreen } from './pages/YouTubeScreen';
 
 const ProtectedLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading } = useAuth();
@@ -188,6 +191,14 @@ const AppRoutes: React.FC = () => (
           </ProtectedLayout>
         }
       />
+      <Route
+        path="/youtube"
+        element={
+          <ProtectedLayout>
+            <YouTubeScreen />
+          </ProtectedLayout>
+        }
+      />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -201,7 +212,10 @@ export default function App() {
         <AuthProvider>
           <LibraryProvider>
             <PlayerProvider>
-              <AppRoutes />
+              <YouTubeProvider>
+                <AppRoutes />
+                <YouTubePlayerOverlay />
+              </YouTubeProvider>
             </PlayerProvider>
           </LibraryProvider>
         </AuthProvider>

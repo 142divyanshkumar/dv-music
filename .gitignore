@@ -1,0 +1,17 @@
+node_modules
+dist
+dist-ssr
+*.local
+.env
+.env.*
+!.env.example
+
+# Android signing secrets — NEVER commit
+*.jks
+*.keystore
+android/app/google-services.json
+android/local.properties
+android/build
+android/app/build
+android/.gradle
+android/app/src/main/assets/public

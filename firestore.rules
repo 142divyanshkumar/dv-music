@@ -1,0 +1,85 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Public read-only music catalog collections
+    match /catalog_tracks/{trackId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /catalog_artists/{artistId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /catalog_albums/{albumId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /catalog_categories/{categoryId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Private per-user profile and settings
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt'])
+        && request.resource.data.uid == userId;
+      allow update: if isOwner(userId)
+        && request.resource.data.uid == userId;
+      allow delete: if isOwner(userId);
+
+      // Favourite songs
+      match /favourites/{trackId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && request.resource.data.trackId == trackId;
+        allow delete: if isOwner(userId);
+      }
+
+      // User playlists
+      match /playlists/{playlistId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId)
+          && request.resource.data.name is string
+          && request.resource.data.name.size() >= 1
+          && request.resource.data.name.size() <= 80
+          && request.resource.data.trackIds is list;
+        allow delete: if isOwner(userId);
+      }
+
+      // Recently played history
+      match /recentlyPlayed/{entryId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId)
+          && request.resource.data.trackId is string;
+        allow delete: if isOwner(userId);
+      }
+
+      // Saved albums
+      match /savedAlbums/{albumId} {
+        allow read: if isOwner(userId);
+        allow write: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
